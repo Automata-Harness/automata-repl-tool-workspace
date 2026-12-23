@@ -1,0 +1,100 @@
+[package]
+name = "workspace"
+namespace = "workspace"
+version = "0.1.0"
+description = "Inspect and manage this Automata workspace, its vault layout and project registry."
+prompt = """
+### tools.workspace
+Namespace: tools.workspace
+Available tools: info, validate, list_projects, show_project, resolve_path, init, add_project, update_project, remove_project
+
+Purpose:
+  Inspect and manage this Automata workspace: .automata marker, vault layout
+  and project registry in .automata/projects.toml plus fragments under
+  .automata/projects/*.toml.
+
+When to use / when not to use:
+  Use to inspect workspace and vault layout, resolve paths to their deepest
+  project, validate the registry and add, update or remove project
+  declarations. Do not use to edit project files, run commands or manage
+  git; this package has no subprocess access. Do not hand-edit the registry
+  when a tool can mutate it.
+
+How to use:
+  info() returns root, marker, vault folders (public, internal, _meta) and
+  registry summary with valid, project_count and error, without raising on
+  a broken registry. validate() returns valid, errors and projects.
+  list_projects() returns root and projects; show_project(project_id)
+  returns one project with root_path and source. resolve_path(path=".")
+  returns absolute, workspace_relative, exists, project and project_root.
+  init() idempotently creates .automata, .automata/vault and the three vault
+  folders, returning created and existing. add_project(project_id, name,
+  root, languages, ignore=None, build=None, default_branch=None,
+  parent=None, depends_on=None) validates the prospective registry and
+  writes .automata/projects/<id>.toml, creating projects.toml with
+  version = "1.0" if absent. update_project(project_id, name=..., root=...,
+  languages=..., ignore=..., build=..., default_branch=..., parent=...,
+  depends_on=...) needs one field and rewrites the declaration.
+  remove_project(project_id) removes only the declaration, never project
+  files. Example: tools.workspace.resolve_path(
+  "crates/automata-agent/src/lib.rs"); tools.workspace.add_project(
+  project_id="agent", name="Agent", root="crates/automata-agent",
+  languages=["rust"]).
+
+Good practices:
+- Call info or validate first and read errors before mutating.
+- Use existing workspace-relative roots and at least one language.
+- Set parent to the nearest enclosing project; keep depends_on acyclic.
+
+Bad practices:
+- Do not expect remove_project to delete files or remove the last project.
+- Do not hand-edit registry TOML to skip validation.
+- Do not pass paths outside the workspace.
+
+Limits and refusals:
+  projects.toml requires version "1.0", unique ids matching ^[a-z][a-z0-9_-]*$
+  (max 64 chars, ending alphanumeric), unique existing directory roots
+  inside the workspace, non-empty languages, valid parent nesting and no
+  dependency cycles. Invalid mutations and lookups raise ValueError;
+  validate() returns errors. Permissions are read:. and write:.automata."""
+
+[tools.info]
+entry = "workspace_tool:info"
+description = "Report workspace root, marker, vault layout and project registry summary."
+
+[tools.validate]
+entry = "workspace_tool:validate"
+description = "Validate the project registry and return structured errors and projects."
+
+[tools.list_projects]
+entry = "workspace_tool:list_projects"
+description = "List validated projects declared in the workspace registry."
+
+[tools.show_project]
+entry = "workspace_tool:show_project"
+description = "Show one project with resolved root, source file and dependencies."
+
+[tools.resolve_path]
+entry = "workspace_tool:resolve_path"
+description = "Resolve a workspace-relative path and attribute it to its deepest project."
+
+[tools.init]
+entry = "workspace_tool:init"
+description = "Create or repair the .automata marker and vault folders idempotently."
+
+[tools.add_project]
+entry = "workspace_tool:add_project"
+description = "Validate and add a project as a registry fragment."
+
+[tools.update_project]
+entry = "workspace_tool:update_project"
+description = "Update a project declaration with full prospective validation."
+
+[tools.remove_project]
+entry = "workspace_tool:remove_project"
+description = "Remove a project declaration without deleting project files."
+
+[permissions]
+filesystem = ["read:.", "write:.automata"]
+network = false
+subprocess = false
