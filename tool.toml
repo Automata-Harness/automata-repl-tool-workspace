@@ -4,8 +4,8 @@ namespace = "workspace"
 version = "0.1.0"
 description = "Inspect and manage this Automata workspace, its vault layout and project registry."
 prompt = """
-### tools.workspace
-Namespace: tools.workspace
+### automata.workspace
+Namespace: automata.workspace
 Available tools: info, validate, list_projects, show_project, resolve_path, init, add_project, update_project, remove_project
 
 Purpose:
@@ -36,8 +36,8 @@ How to use:
   languages=..., ignore=..., build=..., default_branch=..., parent=...,
   depends_on=...) needs one field and rewrites the declaration.
   remove_project(project_id) removes only the declaration, never project
-  files. Example: tools.workspace.resolve_path(
-  "crates/automata-agent/src/lib.rs"); tools.workspace.add_project(
+  files. Example: automata.workspace.resolve_path(
+  "crates/automata-agent/src/lib.rs"); automata.workspace.add_project(
   project_id="agent", name="Agent", root="crates/automata-agent",
   languages=["rust"]).
 
