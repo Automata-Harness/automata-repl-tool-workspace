@@ -1,0 +1,112 @@
+name: CI
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [dev, main]
+  merge_group:
+    branches: [dev, main]
+  push:
+    branches: [dev]
+  schedule:
+    - cron: '17 3 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CACHE_VERSION: v1
+
+jobs:
+  metadata:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check PR title, Angular commits and DCO sign-off
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 scripts/ci/check_commits.py
+
+  hygiene:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Repository hygiene
+        run: python3 scripts/ci/hygiene.py
+
+  config:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: CI config, gate inventory, labels and checker self-tests
+        run: bash scripts/gates/config.sh
+
+  gates:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@38f3f104447c67c051c4a08e39b64a148898af3a
+      - name: Install Python 3.14 for repository gates
+        run: |
+          uv python install 3.14
+          echo "$(dirname "$(uv python find 3.14)")" >> "$GITHUB_PATH"
+
+      - name: Install lint and format tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck shfmt
+          npm install -g prettier@3.8.1 @taplo/cli@0.7.0
+      - name: Run repository gates (same script as local)
+        run: bash scripts/ci/gates.sh
+
+  ci-required:
+    if: always()
+    needs: [metadata, hygiene, config, gates]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Fail closed unless every required job succeeded
+        env:
+          NEEDS: ${{ toJson(needs) }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          needs = json.loads(os.environ["NEEDS"])
+          event = os.environ["EVENT"]
+          bad = []
+          for name, job in needs.items():
+              result = job.get("result")
+              if name == "metadata" and event != "pull_request":
+                  if result not in ("skipped", "success"):
+                      bad.append(f"{name}={result}")
+                  continue
+              if result != "success":
+                  bad.append(f"{name}={result}")
+          if bad:
+              print("ci-required failed: " + ", ".join(bad), file=sys.stderr)
+              sys.exit(1)
+          print("ci-required: all required jobs green")
+          PY

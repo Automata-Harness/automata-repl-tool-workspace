@@ -1,0 +1,16 @@
+scripts/check-commit-msg
+scripts/check_commit_msg_test.py
+scripts/ci/check_commits.py
+scripts/ci/gates.sh
+scripts/ci/hygiene.py
+scripts/gates/check_ci_config.py
+scripts/gates/check_ci_config_test.py
+scripts/gates/config.sh
+scripts/gates/release.sh
+scripts/gates/secret_scan.py
+scripts/gates/secret_scan_test.py
+scripts/install-hooks.sh
+scripts/ops/apply_labels.py
+scripts/ops/sync_labels.py
+tests/test_contract.py
+workspace_tool.py
