@@ -78,6 +78,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y shellcheck shfmt
           npm install -g prettier@3.8.1 @taplo/cli@0.7.0
+      - name: Create the shared scratch root
+        run: mkdir -p /tmp/opencode
       - name: Run repository gates (same script as local)
         run: bash scripts/ci/gates.sh
 
