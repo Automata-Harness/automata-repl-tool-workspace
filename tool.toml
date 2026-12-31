@@ -2,16 +2,16 @@
 name = "workspace"
 namespace = "workspace"
 version = "0.1.0"
-description = "Inspect and manage this Automata workspace, its vault layout and project registry."
+description = "Inspect and manage this Replen workspace, its vault layout and project registry."
 prompt = """
-### automata.workspace
-Namespace: automata.workspace
+### replen.workspace
+Namespace: replen.workspace
 Available tools: info, validate, list_projects, show_project, resolve_path, init, add_project, update_project, remove_project
 
 Purpose:
-  Inspect and manage this Automata workspace: .automata marker, vault layout
-  and project registry in .automata/projects.toml plus fragments under
-  .automata/projects/*.toml.
+  Inspect and manage this Replen workspace: .replen marker, vault layout
+  and project registry in .replen/projects.toml plus fragments under
+  .replen/projects/*.toml.
 
 When to use / when not to use:
   Use to inspect workspace and vault layout, resolve paths to their deepest
@@ -27,19 +27,19 @@ How to use:
   list_projects() returns root and projects; show_project(project_id)
   returns one project with root_path and source. resolve_path(path=".")
   returns absolute, workspace_relative, exists, project and project_root.
-  init() idempotently creates .automata, .automata/vault, the three vault
+  init() idempotently creates .replen, .replen/vault, the three vault
   folders and a valid root project registry (projects.toml) when absent,
   returning created, existing and registry_seeded. add_project(project_id, name,
   root, languages, ignore=None, build=None, default_branch=None,
   parent=None, depends_on=None) validates the prospective registry and
-  writes .automata/projects/<id>.toml, creating projects.toml with
+  writes .replen/projects/<id>.toml, creating projects.toml with
   version = "1.0" if absent. update_project(project_id, name=..., root=...,
   languages=..., ignore=..., build=..., default_branch=..., parent=...,
   depends_on=...) needs one field and rewrites the declaration.
   remove_project(project_id) removes only the declaration, never project
-  files. Example: automata.workspace.resolve_path(
-  "crates/automata-agent/src/lib.rs"); automata.workspace.add_project(
-  project_id="agent", name="Agent", root="crates/automata-agent",
+  files. Example: replen.workspace.resolve_path(
+  "crates/replen-agent/src/lib.rs"); replen.workspace.add_project(
+  project_id="agent", name="Agent", root="crates/replen-agent",
   languages=["rust"]).
 
 Good practices:
@@ -57,7 +57,7 @@ Limits and refusals:
   (max 64 chars, ending alphanumeric), unique existing directory roots
   inside the workspace, non-empty languages, valid parent nesting and no
   dependency cycles. Invalid mutations and lookups raise ValueError;
-  validate() returns errors. Permissions are read:. and write:.automata."""
+  validate() returns errors. Permissions are read:. and write:.replen."""
 
 [tools.info]
 entry = "workspace_tool:info"
@@ -81,7 +81,7 @@ description = "Resolve a workspace-relative path and attribute it to its deepest
 
 [tools.init]
 entry = "workspace_tool:init"
-description = "Create or repair the .automata marker, vault folders and absent project registry idempotently."
+description = "Create or repair the .replen marker, vault folders and absent project registry idempotently."
 
 [tools.add_project]
 entry = "workspace_tool:add_project"
@@ -96,6 +96,6 @@ entry = "workspace_tool:remove_project"
 description = "Remove a project declaration without deleting project files."
 
 [permissions]
-filesystem = ["read:.", "write:.automata"]
+filesystem = ["read:.", "write:.replen"]
 network = false
 subprocess = false
