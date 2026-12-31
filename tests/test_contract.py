@@ -15,7 +15,7 @@ class ToolManifestContract(unittest.TestCase):
     def test_manifest_and_entries_resolve(self) -> None:
         data = tomllib.loads(MANIFEST.read_text(encoding="utf-8"))
         package = data["package"]
-        expected = ROOT.name.removeprefix("automata-repl-tool-")
+        expected = ROOT.name.removeprefix("replen-tool-")
         self.assertEqual(package["name"], expected)
         namespace = package.get("namespace", package["name"].replace("-", "_"))
         self.assertRegex(namespace, r"^[a-z_][a-z0-9_]*$")
