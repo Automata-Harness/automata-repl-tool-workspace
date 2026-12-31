@@ -1,5 +1,5 @@
 [project]
-name = "automata-repl-tool-workspace"
+name = "replen-tool-workspace"
 version = "0.1.0"
 license = "MIT OR Apache-2.0"
 requires-python = ">=3.14"

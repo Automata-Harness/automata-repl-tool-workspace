@@ -1,6 +1,6 @@
-# automata-repl-tool-workspace
+# replen-tool-workspace
 
-Python REPL-Tool providing the `automata.workspace` namespace for workspace marker, vault layout and project registry inspection and management.
+Python REPL-Tool providing the `replen.workspace` namespace for workspace marker, vault layout and project registry inspection and management.
 
 ## Status
 
@@ -22,37 +22,37 @@ bash scripts/ci/gates.sh
 
 ## Package layout
 
-| File                   | Contents                                                                                                    |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `tool.toml`            | Manifest for package `workspace`, namespace `automata.workspace`, tool declarations, prompt and permissions |
-| `workspace_tool.py`    | Workspace registry validation, vault initialization and project add/update/remove operations                |
-| `tests/`               | Manifest contract tests and idempotent workspace initialization tests                                       |
-| `requirements-dev.txt` | Pinned `ruff` and `ty` versions used by the gate                                                            |
+| File                   | Contents                                                                                                  |
+| ---------------------- | --------------------------------------------------------------------------------------------------------- |
+| `tool.toml`            | Manifest for package `workspace`, namespace `replen.workspace`, tool declarations, prompt and permissions |
+| `workspace_tool.py`    | Workspace registry validation, vault initialization and project add/update/remove operations              |
+| `tests/`               | Manifest contract tests and idempotent workspace initialization tests                                     |
+| `requirements-dev.txt` | Pinned `ruff` and `ty` versions used by the gate                                                          |
 
-The registry is `.automata/projects.toml` plus optional fragments under `.automata/projects/*.toml`; the vault layout is `.automata/vault/{public,internal,_meta}`. Mutations validate the complete prospective registry before an atomic write and never touch project source files. Permissions are `read:.` and `write:.automata`, with `network = false` and `subprocess = false`. The namespace exposes `info`, `validate`, `list_projects`, `show_project`, `resolve_path`, `init`, `add_project`, `update_project` and `remove_project`.
+The registry is `.replen/projects.toml` plus optional fragments under `.replen/projects/*.toml`; the vault layout is `.replen/vault/{public,internal,_meta}`. Mutations validate the complete prospective registry before an atomic write and never touch project source files. Permissions are `read:.` and `write:.replen`, with `network = false` and `subprocess = false`. The namespace exposes `info`, `validate`, `list_projects`, `show_project`, `resolve_path`, `init`, `add_project`, `update_project` and `remove_project`.
 
 ## Quickstart
 
 Install the package into a workspace tool layer and validate it:
 
 ```sh
-mkdir -p .automata/tools/workspace
-cp tool.toml workspace_tool.py .automata/tools/workspace/
-automata extensions tools validate --root .
+mkdir -p .replen/tools/workspace
+cp tool.toml workspace_tool.py .replen/tools/workspace/
+replen extensions tools validate --root .
 ```
 
 In a Python terminal, initialize or inspect the workspace:
 
 ```python
-automata.workspace.init()
-automata.workspace.info()
-automata.workspace.resolve_path("crates/automata-agent/src/lib.rs")
+replen.workspace.init()
+replen.workspace.info()
+replen.workspace.resolve_path("crates/replen-agent/src/lib.rs")
 ```
 
 ## Documentation
 
 - Manifest and tool contracts: [tool.toml](tool.toml), [workspace_tool.py](workspace_tool.py)
-- Umbrella docs: [extensions](../automata/docs/extensions.md), [repl terminals](../automata/docs/repl-terminals.md), [install](../automata/docs/install.md), [configuration](../automata/docs/configuration.md)
+- Umbrella docs: [extensions](../replen/docs/extensions.md), [repl terminals](../replen/docs/repl-terminals.md), [install](../replen/docs/install.md), [configuration](../replen/docs/configuration.md)
 
 ## Contributing
 

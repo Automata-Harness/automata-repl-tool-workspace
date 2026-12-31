@@ -18,7 +18,7 @@ class InitTests(unittest.TestCase):
     def setUp(self) -> None:
         self._cwd = os.getcwd()
         self._tmp = tempfile.TemporaryDirectory(
-            prefix="automata-workspace-init-", dir="/tmp/opencode"
+            prefix="replen-workspace-init-", dir="/tmp/opencode"
         )
         self.workspace = Path(self._tmp.name) / "my-repo"
         (self.workspace / "src").mkdir(parents=True)
@@ -38,13 +38,13 @@ class InitTests(unittest.TestCase):
         self.assertTrue(info["registry"]["valid"])
         self.assertEqual(info["registry"]["project_count"], 1)
         self.assertTrue(all(info["vault"]["folders"].values()))
-        self.assertEqual(info["vault"]["path"], ".automata/vault")
+        self.assertEqual(info["vault"]["path"], ".replen/vault")
         second = workspace_tool.init()
         self.assertFalse(second["registry_seeded"])
         self.assertEqual(second["created"], [])
 
     def test_init_preserves_an_existing_registry(self) -> None:
-        marker = self.workspace / ".automata"
+        marker = self.workspace / ".replen"
         marker.mkdir()
         original = 'version = "1.0"\n\n[[project]]\nid = "custom"\nname = "Custom"\nroot = "."\nlanguages = ["rust"]\n'
         (marker / "projects.toml").write_text(original, encoding="utf-8")
